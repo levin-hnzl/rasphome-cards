@@ -3,7 +3,7 @@
 //   items: Tasten, menu: Einträge unter „Mehr“, mini: Anzeigen über der Leiste (Fernseher, Timer, Geräte)
 //   Taste: name, icon, icon_active, action (page, toggle, info, menu), path, entity, color,
 //          live_entity, badge (dot, count), badge_source, badge_entities, badge_states, badge_color, show_entity, show_states, show_else_menu, menu_pos (Platz unter „Mehr“, 0 = oben), users, users_mode, admin_only
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (x, d = 0) => Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const bad = (s) => !s || ['unavailable', 'unknown', ''].includes(s.state);
@@ -92,10 +92,15 @@ const iconUrl = async (h, raw) => {
   if (p.startsWith('media-source://')) return (await h.callWS({ type: 'media_source/resolve_media', media_content_id: p }).catch(() => null))?.url || '';
   const w = p.match(/^\/?(?:(?:config|homeassistant)\/)?www\/(.+)$/i); return w ? `/local/${w[1]}` : /^local\//i.test(p) ? `/${p}` : p.startsWith('/') ? p : `/local/${p}`;
 };
+// App zum Paketnamen finden. Einträge mit Link (vnd.youtube://…, https://www.netflix.com) passen, wenn ein Wort aus Link oder Name im Paketnamen steht.
+const appFind = (l, id) => {
+  if (l?.[id] || !l || !id) return l?.[id] || null; const p = String(id).toLowerCase().split('.'); const no = ['http', 'https', 'www', 'com', 'android', 'google', 'launch', 'intent', 'app']; const as = { primevideo: 'amazonvideo', plex: 'plexapp' };
+  return Object.entries(l).find(([k, a]) => k.toLowerCase() === p.join('.') || (k.includes('://') && `${k.split(/[?#]/)[0]} ${a.name || ''}`.toLowerCase().split(/[^a-z0-9]+/).some((w) => w.length > 2 && !no.includes(w) && p.includes(as[w] || w))))?.[1] || null;
+};
 const appOf = (h, s, id) => {
   if (!id || !(s.attributes.supported_features & 131072) || !h.callWS) return null; const c = APPS[s.entity_id] = APPS[s.entity_id] || { at: 0, list: {} };
   if (Date.now() - c.at > 6e5) { c.at = Date.now(); h.callWS({ type: 'media_player/browse_media', entity_id: s.entity_id }).then(async (r) => { const l = {}; await Promise.all((r?.children || []).map(async (a) => { l[a.media_content_id] = { name: a.title, url: await iconUrl(h, a.thumbnail) }; })); c.list = l; }).catch(() => { c.at = Date.now() - 54e4; }); }
-  return c.list[id] || null;
+  return appFind(c.list, id);
 };
 // held: gerade gedrückte Pause oder Wiedergabe. Mit state_entity (z. B. Google Cast) gilt sie nur, bis das Gerät antwortet, ohne echte Rückmeldung bis zum nächsten App-Wechsel oder Ausschalten.
 const mini = (h, it, held) => {

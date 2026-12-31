@@ -4,7 +4,7 @@
 //   remote: remote.x         (Android TV Remote: Tasten)
 //   cast: media_player.y     (optional, Google Cast: Titel, Bild, Fortschritt, Pause)
 //   Optional: accent: '#E20074', show_now: true, show_channel: true, animate: true
-const RH_TVR_VERSION = '1.0.0';
+const RH_TVR_VERSION = '1.0.1';
 const rhTvEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const rhTvTime = (s) => { const t = Math.max(0, Math.round(s)); const h = Math.floor(t / 3600); const m = Math.floor((t % 3600) / 60); const x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 const RH_TV_DIR = { up: 'DPAD_UP', down: 'DPAD_DOWN', left: 'DPAD_LEFT', right: 'DPAD_RIGHT' };
@@ -42,6 +42,12 @@ const rhTvIcon = async (h, raw) => {
   const p = String(raw || '').trim().replace(/\\/g, '/'); if (!p || /^(https?:|data:|blob:)/i.test(p)) return p;
   if (p.startsWith('media-source://')) return (await h.callWS({ type: 'media_source/resolve_media', media_content_id: p }).catch(() => null))?.url || '';
   const w = p.match(/^\/?(?:(?:config|homeassistant)\/)?www\/(.+)$/i); return w ? `/local/${w[1]}` : /^local\//i.test(p) ? `/${p}` : p.startsWith('/') ? p : `/local/${p}`;
+};
+
+// App zum Paketnamen finden. Einträge mit Link (vnd.youtube://…, https://www.netflix.com) passen, wenn ein Wort aus Link oder Name im Paketnamen steht.
+const appFind = (l, id) => {
+  if (l?.[id] || !l || !id) return l?.[id] || null; const p = String(id).toLowerCase().split('.'); const no = ['http', 'https', 'www', 'com', 'android', 'google', 'launch', 'intent', 'app']; const as = { primevideo: 'amazonvideo', plex: 'plexapp' };
+  return Object.entries(l).find(([k, a]) => k.toLowerCase() === p.join('.') || (k.includes('://') && `${k.split(/[?#]/)[0]} ${a.name || ''}`.toLowerCase().split(/[^a-z0-9]+/).some((w) => w.length > 2 && !no.includes(w) && p.includes(as[w] || w))))?.[1] || null;
 };
 
 class RasphomeTvRemote extends HTMLElement {
@@ -131,7 +137,7 @@ class RasphomeTvRemote extends HTMLElement {
   _update() {
     if (this._bv !== RH_TVR_VERSION) this._build(); const c = this._c; const S = this._hass.states; const $ = (q) => this.shadowRoot.querySelector(q); const tv = S[c.entity]; const set = (n, t) => { if (n.textContent !== t) n.textContent = t; };
     if (!tv || !S[c.remote]) { set($('.ti'), 'Noch nicht eingerichtet'); set($('.su'), 'Wähle Fernseher und Fernbedienung im Editor der Karte aus.'); $('.su').style.whiteSpace = 'normal'; return; } $('.su').style.whiteSpace = '';
-    const off = ['off', 'unavailable', 'unknown'].includes(tv.state); const l = off ? null : this._live(); const a = l?.attributes || {}; const app = this._apps?.[tv.attributes.app_id]; const pkg = (x) => x && !/^[a-z0-9_]+(\.[a-z0-9_]+)+$/i.test(x); const appName = [app?.name, a.app_name, tv.attributes.app_name].find(pkg); const pa = this._paused();
+    const off = ['off', 'unavailable', 'unknown'].includes(tv.state); const l = off ? null : this._live(); const a = l?.attributes || {}; const app = appFind(this._apps, tv.attributes.app_id); const pkg = (x) => x && !/^[a-z0-9_]+(\.[a-z0-9_]+)+$/i.test(x); const appName = [app?.name, a.app_name, tv.attributes.app_name].find(pkg); const pa = this._paused();
     $('ha-card').classList.toggle('off', off); const pw = $('.pw'); pw.classList.toggle('is', off); pw.setAttribute('aria-label', off ? 'Einschalten' : 'Ausschalten');
     const pic = l && a.entity_picture ? (this._hass.hassUrl ? this._hass.hassUrl(a.entity_picture) : a.entity_picture) : ''; const cov = this._img($('.cv'), pic); $('.np').classList.toggle('cov', cov); if (cov && this._bgs !== pic) { this._bgs = pic; $('.bg').style.backgroundImage = `url("${pic.replace(/"/g, '%22')}")`; }
     const hasApp = this._img($('.ap'), off ? '' : app?.url); const i = $('.art > ha-icon'); const icon = off ? 'mdi:television-off' : 'mdi:television'; i.hidden = cov || hasApp; if (i.icon !== icon) i.icon = icon;
