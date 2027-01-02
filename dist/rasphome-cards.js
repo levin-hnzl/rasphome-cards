@@ -1,12 +1,12 @@
 // RaspHome Cards – Sammlung eigener Dashboard-Karten für Home Assistant
 // https://github.com/levin-hnzl/rasphome-cards
 // Nur diese Datei gehört in die Ressourcen, sie lädt alle anderen aus demselben Ordner.
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const FILES = [
   'rasphome-background', 'rasphome-motion', 'rasphome-editors', 'rasphome-app-launcher',
   'rasphome-around', 'rasphome-battery', 'rasphome-calendar', 'rasphome-chips',
   'rasphome-claude', 'rasphome-climate', 'rasphome-daily', 'rasphome-energy',
-  'rasphome-kiosk', 'rasphome-light', 'rasphome-navbar', 'rasphome-remote',
+  'rasphome-kiosk', 'rasphome-light', 'rasphome-link', 'rasphome-navbar', 'rasphome-remote',
   'rasphome-reolink', 'rasphome-scenes', 'rasphome-schedule', 'rasphome-socket',
   'rasphome-status', 'rasphome-tv-remote', 'rasphome-updates', 'rasphome-vent',
   'rasphome-washer', 'rasphome-week', 'rh-bahn-core',

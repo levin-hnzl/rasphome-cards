@@ -6,7 +6,7 @@ Sammlung von 38 eigenen Dashboard-Karten für Home Assistant: animiert, für Han
 
 ![Karten für Licht und Geräte](docs/geraete.png)
 
-**Inhalt:** [Installation](#installation) · [Was alle Karten können](#was-alle-karten-können) · [Karten](#karten) · [Häufige Fragen](#häufige-fragen) · [Danke](#danke)
+**Inhalt:** [Installation](#installation) · [Was alle Karten können](#was-alle-karten-können) · [Verbindungen](#verbindungen) · [Karten](#karten) · [Häufige Fragen](#häufige-fragen) · [Danke](#danke)
 
 ## Installation
 
@@ -39,6 +39,19 @@ Getestet mit Home Assistant 2026.12.
 - **Heller und dunkler Modus**
 - **Animationen**, die sich je Karte abschalten lassen. Karten außerhalb des Bildes ruhen, und die Systemeinstellung „Bewegung reduzieren“ wird beachtet.
 
+## Verbindungen
+
+Die Karten wissen voneinander. Im Editor steht dafür der Abschnitt **Verbindungen**, dort lässt sich jede einzeln einstellen oder abschalten, auch für alle Karten auf einmal.
+
+| Verbindung | Karte | Was passiert |
+|---|---|---|
+| Regen und Gewitter | Lüften | Warnt, wenn noch ein Fenster offen ist |
+| Kinomodus | Lampe | Bietet an, das Licht beim Fernsehen zu dimmen und danach wieder heller zu machen |
+| Losgehen zum Termin | Bahn – Abfahrten | Sagt, wann du losmusst. Dafür einen Kalender auswählen |
+| Waschen | Waschmaschine | Zeigt nach Stromverbrauch und Preis, ob gerade ein guter Moment ist |
+| Ruhiger beim Fernsehen | fast alle | Hält die Animationen an, solange der Fernseher läuft |
+| Rechte aus RaspWard | alle zum Bedienen | Zeigt Schloss, PIN, Restzeit und „Fragen“. Braucht die Integration RaspWard |
+
 ## Karten
 
 Vor jeden Typ gehört `custom:`, zum Beispiel `type: custom:rasphome-light`.
@@ -49,7 +62,7 @@ Vor jeden Typ gehört `custom:`, zum Beispiel `type: custom:rasphome-light`.
 
 | Karte | Typ | Was sie macht |
 |---|---|---|
-| Navigationsleiste | `rasphome-navbar` | Leiste am unteren Rand mit eigenen Tasten, einem Menü „Mehr“ und Zählern, etwa für offene Fenster oder Updates. Tasten lassen sich je Benutzer oder nur für Admins zeigen. Darüber erscheint auf Wunsch eine Mini-Anzeige für Fernseher, Timer oder Geräte. |
+| Navigationsleiste | `rasphome-navbar` | Leiste am unteren Rand mit eigenen Tasten, einem Menü „Mehr“ und Zählern, etwa für offene Fenster oder Updates. Tasten lassen sich je Benutzer oder nur für Admins zeigen. „Mehr“ kann alle Seiten der Seitenleiste übernehmen und lässt sich durch langes Drücken sortieren. Darüber erscheinen auf Wunsch Mini-Anzeigen für Fernseher, Timer oder Geräte, mehrere davon zum Durchwischen. |
 | Chips | `rasphome-chips` | Reihe runder Knöpfe für Seiten, Pop-ups, Geräte und den Sprachassistenten, mit Farbverlauf, Zähler sowie einstellbarer Höhe und Breite. |
 
 ### Wetter
